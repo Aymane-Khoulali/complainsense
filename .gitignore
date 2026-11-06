@@ -48,3 +48,7 @@ models/
 cache/
 logs/
 *.log
+
+# Local evaluation candidates and annotations
+data/evaluation/*.csv
+data/evaluation/*.json
