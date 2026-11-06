@@ -1,0 +1,19 @@
+# Data processing
+pandas
+numpy
+
+# Machine learning
+scikit-learn
+sentence-transformers
+
+# Language model
+google-genai
+python-dotenv
+
+# Evaluation and visualization
+matplotlib
+seaborn
+
+# Testing and notebooks
+pytest
+jupyter

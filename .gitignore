@@ -1,0 +1,50 @@
+# Python environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Raw and processed datasets
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Evaluation data: allow reviewed, non-sensitive test cases
+# Review all contents before committing.
+
+# Downloaded or trained model artifacts
+*.pkl
+*.joblib
+*.safetensors
+*.pt
+*.pth
+models/
+
+# Local outputs and caches
+.cache/
+cache/
+logs/
+*.log
