@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import os
 import re
 import zipfile
 from collections import Counter
@@ -10,7 +11,15 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = Path.home() / "Downloads/CCDB_Export_16_March_2026.zip"
+ARCHIVE = Path(
+    os.environ.get(
+        "COMPLAINSENSE_DATA_ARCHIVE",
+        str(
+            Path.home()
+            / "Downloads/CCDB_Export_16_March_2026.zip"
+        ),
+    )
+)
 OUTPUT = ROOT / "data/processed/complaints_clean.csv"
 AUDIT = ROOT / "data/processed/preprocessing_audit.json"
 
