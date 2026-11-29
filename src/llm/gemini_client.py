@@ -13,6 +13,11 @@ from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
+from src.llm.request_budget import (
+    RequestBudget,
+    RequestBudgetAborted,
+)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = PROJECT_ROOT / ".cache" / "gemini"
@@ -29,7 +34,7 @@ class GeminiClientError(RuntimeError):
 
 
 class GeminiClient:
-    """Gemini client with structured output, caching, and bounded retries."""
+    """Gemini client with optional shared request budgeting."""
 
     def __init__(
         self,
@@ -38,6 +43,8 @@ class GeminiClient:
         max_attempts: int = 2,
         retry_delay: float = 1.0,
         diagnostic_callback: Callable[[dict], None] | None = None,
+        request_budget: RequestBudget | None = None,
+        request_callback: Callable[[dict], None] | None = None,
     ):
         api_key = os.getenv("GEMINI_API_KEY")
 
@@ -55,11 +62,12 @@ class GeminiClient:
         self.model = model or os.getenv(
             "GEMINI_MODEL", "gemini-3.5-flash-lite"
         )
-
         self.use_cache = use_cache
         self.max_attempts = max_attempts
         self.retry_delay = retry_delay
         self.diagnostic_callback = diagnostic_callback
+        self.request_budget = request_budget
+        self.request_callback = request_callback
 
         self.client = genai.Client(api_key=api_key)
 
@@ -82,7 +90,6 @@ class GeminiClient:
         ).encode("utf-8")
 
         cache_key = hashlib.sha256(encoded).hexdigest()
-
         return CACHE_DIR / f"{cache_key}.json"
 
     def _read_cache(
@@ -136,14 +143,23 @@ class GeminiClient:
                 temporary_path.unlink(missing_ok=True)
 
     def _emit_diagnostic(self, event: dict) -> None:
-        """Emit sanitized metadata without affecting inference."""
+        """Emit failure metadata without affecting inference."""
         if self.diagnostic_callback is None:
             return
 
         try:
             self.diagnostic_callback(event)
         except Exception:
-            # Diagnostics must not interfere with processing.
+            pass
+
+    def _emit_request_event(self, event: dict) -> None:
+        """Emit sanitized request lifecycle metadata."""
+        if self.request_callback is None:
+            return
+
+        try:
+            self.request_callback(event)
+        except Exception:
             pass
 
     def _request_with_retries(
@@ -153,15 +169,32 @@ class GeminiClient:
     ) -> T:
         for attempt in range(1, self.max_attempts + 1):
             try:
+                if self.request_budget is not None:
+                    self.request_budget.acquire()
+
+                self._emit_request_event({
+                    "event": "gemini_request_started",
+                    "attempt": attempt,
+                    "model": self.model,
+                })
+
                 response = self.client.models.generate_content(
                     model=self.model,
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        response_json_schema=response_schema.model_json_schema(),
+                        response_json_schema=(
+                            response_schema.model_json_schema()
+                        ),
                         temperature=0,
                     ),
                 )
+
+                self._emit_request_event({
+                    "event": "gemini_api_success",
+                    "attempt": attempt,
+                    "model": self.model,
+                })
 
                 if not response.text:
                     raise GeminiClientError(
@@ -176,6 +209,11 @@ class GeminiClient:
                     raise GeminiClientError(
                         "Gemini returned invalid structured JSON."
                     ) from exc
+
+            except RequestBudgetAborted as exc:
+                raise GeminiClientError(
+                    "Gemini request budget aborted; no API call made."
+                ) from exc
 
             except errors.APIError as exc:
                 status_code = exc.code
@@ -200,6 +238,12 @@ class GeminiClient:
                     "attempt": attempt,
                     "model": self.model,
                 })
+
+                if (
+                    status_code == 429
+                    and self.request_budget is not None
+                ):
+                    self.request_budget.abort()
 
                 can_retry = (
                     status_code in RETRYABLE_STATUS_CODES
