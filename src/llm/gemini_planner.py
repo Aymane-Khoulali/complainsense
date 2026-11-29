@@ -29,6 +29,12 @@ class GeminiPlannerResponse(BaseModel):
     explanation: str = Field(min_length=1)
 
 
+PLANNER_AVAILABLE_TOOLS = frozenset({
+    "classify_complaint",
+    "retrieve_similar_cases",
+})
+
+
 PLANNER_INSTRUCTIONS = """
 You are the tool-selection planner for ComplainSense.
 
@@ -45,9 +51,9 @@ AVAILABLE TOOLS:
    Retrieves similar historical complaints for context.
    Retrieved cases are not proof of the current category.
 
-3. verify_evidence
-   Checks whether cited evidence is supported by the
-   original complaint.
+Evidence verification is performed by the downstream
+Python pipeline. It is not an agent tool.
+Do not request any tool other than the two listed above.
 
 AVAILABLE ACTIONS:
 
@@ -201,6 +207,11 @@ class GeminiPlanner:
             if request.tool_name is None:
                 raise ValueError(
                     "CALL_TOOL requires a tool name."
+                )
+
+            if request.tool_name not in PLANNER_AVAILABLE_TOOLS:
+                raise ValueError(
+                    "Planner requested an unavailable tool."
                 )
 
         elif request.action == "FINISH":

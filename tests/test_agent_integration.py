@@ -13,12 +13,11 @@ from src.pipeline.mock_tools import (
     MOCK_COMPLAINTS,
     classify_complaint,
     retrieve_similar_cases,
-    verify_evidence,
 )
 
 
 def build_mock_tool_handlers():
-    """Adapt mock tools to the controller's complaint interface."""
+    """Match the tools registered by the production full agent."""
 
     def classify(complaint):
         return classify_complaint(
@@ -32,17 +31,9 @@ def build_mock_tool_handlers():
             top_k=3,
         )
 
-    def verify(complaint):
-        return verify_evidence(
-            original_complaint=complaint.complaint_text,
-            generated_explanation="",
-            cited_evidence=[],
-        )
-
     return {
         "classify_complaint": classify,
         "retrieve_similar_cases": retrieve,
-        "verify_evidence": verify,
     }
 
 
@@ -62,10 +53,8 @@ def test_agent_classifies_and_finishes():
         ),
     ]
 
-    planner = GeminiPlanner(fake_client)
-
     controller = AgentController(
-        planner=planner,
+        planner=GeminiPlanner(fake_client),
         tools=build_mock_tool_handlers(),
     )
 
@@ -84,13 +73,13 @@ def test_agent_classifies_and_finishes():
 
     assert classification["predicted_category"] == "banking"
     assert classification["confidence"] == 0.90
-    assert fake_client.generate_structured.call_count == 2
 
+    assert fake_client.generate_structured.call_count == 2
     assert result.agent_trace
     assert "Final routing has not been evaluated" in result.stop_reason
 
 
-def test_agent_uses_three_tools_and_finishes():
+def test_agent_classifies_retrieves_and_finishes():
     fake_client = MagicMock()
 
     fake_client.generate_structured.side_effect = [
@@ -105,11 +94,6 @@ def test_agent_uses_three_tools_and_finishes():
             explanation="Retrieve contextual examples.",
         ),
         ToolRequest(
-            action="CALL_TOOL",
-            tool_name="verify_evidence",
-            explanation="Check whether evidence is available.",
-        ),
-        ToolRequest(
             action="FINISH",
             tool_name=None,
             explanation="Complete the investigation.",
@@ -117,8 +101,14 @@ def test_agent_uses_three_tools_and_finishes():
     ]
 
     controller = AgentController(
-        planner=GeminiPlanner(fake_client),
+        planner=GeminiPlanner(
+            fake_client,
+            max_tool_calls=3,
+            max_retrieval_attempts=1,
+        ),
         tools=build_mock_tool_handlers(),
+        max_tool_calls=3,
+        max_retrieval_attempts=1,
     )
 
     complaint = ComplaintInput(
@@ -129,7 +119,7 @@ def test_agent_uses_three_tools_and_finishes():
     result = controller.run(complaint)
 
     assert result.status == "FINISHED"
-    assert result.tool_calls == 3
+    assert result.tool_calls == 2
     assert result.retrieval_attempts == 1
 
     tool_names = [
@@ -139,13 +129,14 @@ def test_agent_uses_three_tools_and_finishes():
     assert tool_names == [
         "classify_complaint",
         "retrieve_similar_cases",
-        "verify_evidence",
     ]
 
-    verification = result.observations[2]["result"]
+    assert fake_client.generate_structured.call_count == 3
 
-    assert verification["verification_status"] == "UNSUPPORTED"
-    assert fake_client.generate_structured.call_count == 4
+    assert (
+        "Final routing has not been evaluated"
+        in result.stop_reason
+    )
 
 
 def test_agent_stops_when_tool_limit_reached():
@@ -173,3 +164,38 @@ def test_agent_stops_when_tool_limit_reached():
     assert result.tool_calls == 5
     assert "tool-call limit" in result.stop_reason
     assert fake_client.generate_structured.call_count == 6
+
+
+def test_agent_rejects_unavailable_verification_request():
+    fake_client = MagicMock()
+
+    fake_client.generate_structured.return_value = ToolRequest(
+        action="CALL_TOOL",
+        tool_name="verify_evidence",
+        explanation="Attempt unsupported verification.",
+    )
+
+    controller = AgentController(
+        planner=GeminiPlanner(
+            fake_client,
+            max_tool_calls=3,
+            max_retrieval_attempts=1,
+        ),
+        tools=build_mock_tool_handlers(),
+        max_tool_calls=3,
+        max_retrieval_attempts=1,
+    )
+
+    complaint = ComplaintInput(
+        complaint_id="MOCK-DEBT-001",
+        complaint_text=MOCK_COMPLAINTS["MOCK-DEBT-001"],
+    )
+
+    result = controller.run(complaint)
+
+    assert result.status == "HUMAN_REVIEW"
+    assert result.tool_calls == 0
+    assert result.retrieval_attempts == 0
+
+    assert "planner failed" in result.stop_reason.lower()
+    assert fake_client.generate_structured.call_count == 1

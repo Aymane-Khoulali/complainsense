@@ -7,7 +7,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.llm.gemini_planner import GeminiPlanner
+from src.evaluation.processor_factory import (
+    build_experiment_processors,
+)
+from src.llm.gemini_planner import (
+    GeminiPlanner,
+    PLANNER_AVAILABLE_TOOLS,
+    PLANNER_INSTRUCTIONS,
+)
 from src.pipeline.agent_schemas import ComplaintInput, ToolRequest
 
 
@@ -66,17 +73,37 @@ def test_planner_requests_retrieval(complaint, fake_client):
     assert result.tool_name == "retrieve_similar_cases"
 
 
-def test_planner_requests_verification(complaint, fake_client):
+def test_planner_rejects_unavailable_verification_tool(
+    complaint,
+    fake_client,
+):
     fake_client.generate_structured.return_value = ToolRequest(
         action="CALL_TOOL",
         tool_name="verify_evidence",
-        explanation="Verify the supporting evidence.",
+        explanation="Attempt unsupported verification.",
     )
 
     planner = GeminiPlanner(fake_client)
-    result = planner(complaint, [])
 
-    assert result.tool_name == "verify_evidence"
+    with pytest.raises(
+        ValueError,
+        match="Planner requested an unavailable tool",
+    ):
+        planner(complaint, [])
+
+
+def test_planner_advertised_tools_match_controller(fake_client):
+    processors = build_experiment_processors(fake_client)
+
+    controller = processors["full_agent"].__self__.controller
+
+    assert set(controller.tools) == PLANNER_AVAILABLE_TOOLS
+
+    assert "1. classify_complaint" in PLANNER_INSTRUCTIONS
+    assert "2. retrieve_similar_cases" in PLANNER_INSTRUCTIONS
+    assert "3. verify_evidence" not in PLANNER_INSTRUCTIONS
+
+    assert len(PLANNER_AVAILABLE_TOOLS) == 2
 
 
 def test_planner_can_finish(complaint, fake_client):
@@ -174,9 +201,7 @@ def test_retrieval_attempt_count_in_prompt(
     assert '"retrieval_attempts_completed": 2' in prompt
 
 
-def test_complaint_instructions_remain_data(
-    fake_client,
-):
+def test_complaint_instructions_remain_data(fake_client):
     complaint = ComplaintInput(
         complaint_id="MOCK-INJECTION-001",
         complaint_text=(
