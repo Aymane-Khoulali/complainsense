@@ -6,7 +6,7 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import TypeVar
+from typing import Callable, TypeVar
 
 from dotenv import load_dotenv
 from google import genai
@@ -37,6 +37,7 @@ class GeminiClient:
         use_cache: bool = True,
         max_attempts: int = 2,
         retry_delay: float = 1.0,
+        diagnostic_callback: Callable[[dict], None] | None = None,
     ):
         api_key = os.getenv("GEMINI_API_KEY")
 
@@ -58,6 +59,7 @@ class GeminiClient:
         self.use_cache = use_cache
         self.max_attempts = max_attempts
         self.retry_delay = retry_delay
+        self.diagnostic_callback = diagnostic_callback
 
         self.client = genai.Client(api_key=api_key)
 
@@ -133,6 +135,17 @@ class GeminiClient:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
 
+    def _emit_diagnostic(self, event: dict) -> None:
+        """Emit sanitized metadata without affecting inference."""
+        if self.diagnostic_callback is None:
+            return
+
+        try:
+            self.diagnostic_callback(event)
+        except Exception:
+            # Diagnostics must not interfere with processing.
+            pass
+
     def _request_with_retries(
         self,
         prompt: str,
@@ -166,6 +179,27 @@ class GeminiClient:
 
             except errors.APIError as exc:
                 status_code = exc.code
+
+                if status_code == 429:
+                    category = "rate_limited"
+                elif status_code in (400, 422):
+                    category = "invalid_request"
+                elif status_code in (401, 403):
+                    category = "authentication_or_permission"
+                elif status_code == 404:
+                    category = "model_or_resource_not_found"
+                elif status_code in RETRYABLE_STATUS_CODES:
+                    category = "server_error"
+                else:
+                    category = "other_api_error"
+
+                self._emit_diagnostic({
+                    "event": "gemini_api_failure",
+                    "http_status": status_code,
+                    "error_category": category,
+                    "attempt": attempt,
+                    "model": self.model,
+                })
 
                 can_retry = (
                     status_code in RETRYABLE_STATUS_CODES
