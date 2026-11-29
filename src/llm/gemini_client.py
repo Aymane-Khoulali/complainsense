@@ -145,7 +145,7 @@ class GeminiClient:
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
-                        response_schema=response_schema,
+                        response_json_schema=response_schema.model_json_schema(),
                         temperature=0,
                     ),
                 )
