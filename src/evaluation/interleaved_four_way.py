@@ -14,6 +14,7 @@ from src.evaluation.controlled_four_way import (
 )
 from src.evaluation.dataset_loader import EvaluationDataset
 from src.evaluation.detailed_runner import run_detailed_evaluation
+from src.evaluation.execution_journal import JournalIntegrityError
 from src.evaluation.four_way_comparison import (
     FOUR_WAY_ORDER,
     FourWayComparisonReport,
@@ -99,6 +100,10 @@ def run_interleaved_four_way_comparison(
 
             try:
                 results[key] = processors[name](complaint)
+            except JournalIntegrityError as exc:
+                raise ControlledExperimentAborted(
+                    "Experiment rejected: journal integrity failure."
+                ) from exc
             except Exception as exc:
                 # Preserve normal evaluator exception behavior,
                 # but never accept an API-budget-aborted run.
