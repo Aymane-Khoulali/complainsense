@@ -358,6 +358,50 @@ Passing API requests and unit tests is necessary evidence
 of component behavior, but not sufficient evidence of a
 completed controlled comparison.
 
+### 7.4 V6 — Accepted Controlled Development Experiment
+
+Following the Source V8 corrections, the team conducted V6
+using fictional development complaints.
+
+The integration owner reported:
+
+- 12/12 fictional development comparisons completed.
+- 36/36 Gemini API requests succeeded.
+- Agent execution completed successfully.
+
+V6 was accepted as a controlled development integration
+validation. Unlike V4 and V5, the reported run completed
+the intended comparison workflow without the previously
+reported lifecycle failures.
+
+These results support the operational feasibility of the
+corrected experimental architecture. They do not establish
+classification superiority, explanation factual accuracy,
+or final held-out comparative performance.
+
+The summary figures are based on the integration owner's
+reported results. Raw execution evidence should be linked
+in the final report when available.
+
+### 7.5 Source V9 — Explanation Evidence Recording
+
+A later engineering improvement, Source V9, introduced
+an opt-in explanation evidence recorder.
+
+Commit ea18120 added:
+
+- src/evaluation/explanation_evidence.py
+- tests/test_explanation_evidence.py
+
+This provides an implementation for capturing explanation
+evidence for subsequent evaluation and review.
+
+Its addition does not itself establish that explanations
+are factually correct or independently validated.
+
+Independent human explanation review remains pending,
+as does the final frozen-holdout evaluation.
+
 ## 8. Metrics and Interpretation
 
 ### Common Metrics
@@ -442,13 +486,22 @@ can coexist with invalid agent tool execution.
 Source V8 introduced corrections to planner/controller
 limit consistency and tool availability.
 
-The next controlled experiment must establish whether
-the corrected architecture now completes the approved
-execution protocol.
+The subsequent V6 controlled development run was accepted:
+the integration owner reported completion of all 12/12
+fictional comparisons, 36/36 successful Gemini requests,
+and successful agent execution.
 
-Until that evidence exists, the rejected V4/V5 runs
-remain engineering lessons rather than final
-comparative performance results.
+V6 therefore provides development integration evidence
+that the corrected workflow can complete successfully.
+It does not establish final comparative performance.
+
+Source V9 subsequently added opt-in explanation evidence
+recording to support later assessment.
+
+The rejected V4/V5 runs remain engineering lessons,
+not valid comparative performance results.
+Independent human explanation assessment and evaluation
+on the frozen final set remain pending.
 
 ## 10. Evidence and Remaining Validation
 
@@ -471,15 +524,23 @@ Relevant Git commits:
 - 78fa097: sanitized API diagnostics
 - f099ef6: planner/controller limit alignment
 - e7df1dc: planner/controller tool-registry alignment
+- ea18120: opt-in explanation evidence recorder
+
+Accepted development milestone:
+
+- V6: 12/12 fictional comparisons completed, 36/36
+  Gemini API requests successful, and successful agent
+  completion, as reported by the integration owner.
+- V6 validates integration behavior, not final
+  comparative performance.
 
 Still pending:
 
-- Confirm complete V4/V5 archived run evidence.
-- Confirm Source V8 deployment configuration.
-- Verify successful lifecycle completion in a new
-  controlled development experiment.
+- Link archived V4/V5 records where available.
+- Link V6's complete execution evidence where available.
+- Conduct independent human explanation review.
 - Execute and evaluate the approved frozen protocol.
-- Record actual four-way comparative measurements.
+- Record actual held-out four-way comparative measurements.
 
 No final held-out performance results are claimed in
 this methodology document.
