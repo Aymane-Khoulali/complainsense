@@ -83,7 +83,17 @@ def load_evaluation_csv(
         if reader.fieldnames is None:
             raise ValueError("CSV has no header.")
 
-        missing = REQUIRED_COLUMNS - set(reader.fieldnames)
+        columns = set(reader.fieldnames)
+        missing = REQUIRED_COLUMNS - columns
+
+        # The frozen, adjudicated ground-truth CSV has
+        # adjudication_status instead of source_label.
+        # Do not infer source_label from the target decision.
+        if (
+            missing == {"source_label"}
+            and "adjudication_status" in columns
+        ):
+            missing = set()
 
         if missing:
             raise ValueError(
@@ -134,7 +144,7 @@ def load_evaluation_csv(
                 EvaluationAnnotation(
                     complaint_id=complaint_id,
                     source_label=(
-                        row["source_label"] or ""
+                        row.get("source_label") or ""
                     ).strip(),
                     expected_decision=expected_decision,
                     supporting_evidence=(
