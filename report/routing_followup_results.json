@@ -1,0 +1,101 @@
+{
+  "reference_labels": "Provisional labels on fictional complaints. No independent review.",
+  "round2": {
+    "pipeline": "Full agent, global 0.85 local routing preview",
+    "counts": {
+      "planned_cases": 20,
+      "attempted_cases": 20,
+      "correct_routes": 7,
+      "correct_human_reviews": 5,
+      "incorrect_routes": 0,
+      "unnecessary_human_reviews": 8,
+      "review_reference_cases_routed": 0,
+      "technical_failures": 0,
+      "gemini_attempts": 35,
+      "api_http_failures": {},
+      "score_short_circuits": 13,
+      "correct": 12,
+      "failure_adjusted_correct": 12,
+      "target_met": false
+    }
+  },
+  "paired_study": {
+    "pipeline": "Direct classifier, Gemini explanation, source-span validation and Gemini semantic verification. No planning or retrieval.",
+    "selection": "category_and_margin",
+    "policies": {
+      "global_085": {
+        "thresholds": {
+          "banking": 0.85,
+          "credit_reporting": 0.85,
+          "debt_collection": 0.85
+        },
+        "margin": 0.0
+      },
+      "category_and_margin": {
+        "thresholds": {
+          "banking": 0.9,
+          "credit_reporting": 0.5,
+          "debt_collection": 0.8
+        },
+        "margin": 0.1
+      }
+    },
+    "development": {
+      "global_085": {
+        "planned": 36,
+        "completed": 36,
+        "correct_routes": 12,
+        "correct_reviews": 10,
+        "wrong_routes": 0,
+        "review_cases_routed": 0,
+        "unnecessary_reviews": 14,
+        "technical_failures": 0,
+        "passed_score_gate": 12,
+        "correct": 22
+      },
+      "category_and_margin": {
+        "planned": 36,
+        "completed": 36,
+        "correct_routes": 16,
+        "correct_reviews": 10,
+        "wrong_routes": 0,
+        "review_cases_routed": 0,
+        "unnecessary_reviews": 10,
+        "technical_failures": 0,
+        "passed_score_gate": 16,
+        "correct": 26
+      }
+    },
+    "fresh_test": {
+      "global_085": {
+        "planned": 20,
+        "completed": 20,
+        "correct_routes": 7,
+        "correct_reviews": 5,
+        "wrong_routes": 0,
+        "review_cases_routed": 0,
+        "unnecessary_reviews": 8,
+        "technical_failures": 0,
+        "passed_score_gate": 7,
+        "correct": 12
+      },
+      "category_and_margin": {
+        "planned": 20,
+        "completed": 20,
+        "correct_routes": 13,
+        "correct_reviews": 5,
+        "wrong_routes": 0,
+        "review_cases_routed": 0,
+        "unnecessary_reviews": 2,
+        "technical_failures": 0,
+        "passed_score_gate": 13,
+        "correct": 18
+      }
+    },
+    "target_met": true,
+    "gemini_attempts": {
+      "development": 32,
+      "fresh_test": 26
+    }
+  }
+}

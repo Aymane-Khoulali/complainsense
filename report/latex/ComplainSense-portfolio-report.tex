@@ -1,0 +1,797 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=18mm,headheight=15pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,tikz,enumitem,titlesec,fancyhdr,xurl,needspace}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdfauthor={Aymane Khoulali and Ghizlane Chahid},pdftitle={ComplainSense}]{hyperref}
+\definecolor{csnavy}{HTML}{103B4C}
+\definecolor{csteal}{HTML}{147D68}
+\definecolor{cspale}{HTML}{E7F2EE}
+\graphicspath{{figures/}{../figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.5em,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{csnavy}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{csteal}}{}{0pt}{}
+\setcounter{tocdepth}{1}
+\titlespacing*{\section}{0pt}{12pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{csnavy}{ComplainSense}}
+\fancyhead[R]{\small UIR -- Artificial Intelligence}
+\fancyfoot[L]{\footnotesize Khoulali \& Chahid}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\architecture}{%
+\begin{center}
+\begin{tikzpicture}[node distance=2.5mm, box/.style={draw=csteal,fill=cspale,rounded corners=1pt,minimum height=9mm,text width=27mm,align=center,font=\small},>={Stealth[length=1.6mm]}]
+\node[box] (a) {Complaint};
+\node[box,right=of a] (b) {Planner + tools};
+\node[box,right=of b] (c) {Explanation};
+\node[box,right=of c] (d) {Verification};
+\node[box,right=of d] (e) {Python policy};
+\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\end{tikzpicture}
+\end{center}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{\fill}
+
+\begingroup\setlength{\fboxsep}{0pt}
+\colorbox{csnavy}{%
+  \begin{minipage}[c][23mm][c]{.48\linewidth}
+  \centering\includegraphics[width=.90\linewidth]{cover-logo-1.png}
+  \end{minipage}}%
+\hfill
+\colorbox{csnavy}{%
+  \begin{minipage}[c][23mm][c]{.48\linewidth}
+  \centering\includegraphics[width=.90\linewidth]{cover-logo-2.png}
+  \end{minipage}}%
+\endgroup\par
+\vspace{19mm}
+
+{\color{csteal}\large PROJECT REPORT}\par
+\vspace{8mm}
+{\color{csnavy}\fontsize{38}{43}\selectfont\bfseries ComplainSense}\par
+\vspace{4mm}
+{\LARGE Intelligent Consumer Complaint Analysis\\[2mm]and Explainable Routing}\par
+\vspace{9mm}{\color{csteal}\rule{.58\linewidth}{.5pt}}\par\vspace{11mm}
+{\large\textbf{Authors}\\[2pt] Aymane Khoulali\\ Ghizlane Chahid}\par
+\vspace{7mm}
+{\large\textbf{Supervisor}\\[2pt] Pr. Youness ELMARHRAOUI}\par
+\vfill
+\end{titlepage}
+\Needspace{8\baselineskip}
+
+\section*{Abstract}
+
+ComplainSense is an AI-assisted decision-support system for analyzing consumer financial complaints. It combines supervised machine learning, semantic retrieval, large language models, evidence-based explanations, and deterministic routing controls.
+
+
+The project investigates whether agentic orchestration and retrieval provide measurable improvements over simpler complaint-classification architectures.
+
+
+Four architectures were evaluated against a frozen set of 20 manually reviewed complaints: Gemini-only, a non-agent hybrid baseline, a full agent with retrieval, and an agent without retrieval.
+
+
+On the 15 category-labeled complaints, Gemini-only achieved 93.3\% category accuracy. The non-agent baseline and full agent each achieved 80.0\%, and the no-retrieval architecture achieved 73.3\%.
+
+
+The full agent did not improve category accuracy over the non-agent baseline. The hybrid architectures escalated every complaint because automatic routing was intentionally disabled. Gemini-only achieved 70\% routing accuracy but incorrectly routed all five reference human-review complaints.
+
+
+The results illustrate the distinction between classification performance, routing safety, explanation verification, and technical reliability. Given the limited evaluation size, the findings are descriptive rather than evidence of production-level generalization.
+
+
+\textbf{Keywords:} Consumer complaints, machine learning, artificial intelligence, LLM, AI agents, retrieval, explainability, routing, experimental evaluation.
+
+
+\Needspace{8\baselineskip}
+
+\tableofcontents
+\clearpage
+\section{Introduction}
+
+Financial institutions and consumer-protection organizations receive complaints covering different products, disputes, and service failures.
+
+
+Manually examining and categorizing these complaints can require substantial effort. Automated classification can help identify the appropriate category, but misclassification and unsupported routing decisions create operational risks.
+
+
+Large language models can generate natural-language explanations, while supervised classifiers provide a conventional, reproducible categorization approach. Retrieval systems can supply relevant historical complaint context.
+
+
+ComplainSense explores how these components can work together without allowing an LLM to bypass deterministic routing safeguards.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Problem statement}
+
+The principal challenge is to develop a complaint-analysis system that produces useful category recommendations, supports its explanations with complaint evidence, and escalates cases when routing is not authorized.
+
+
+The project does not autonomously resolve disputes or make binding financial decisions.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Objectives}
+
+\begin{itemize}
+\item Classify complaints into supported financial categories.
+\item Retrieve similar historical complaints when appropriate.
+\item Generate readable, evidence-linked explanations.
+\item Verify source excerpts and assess explanation consistency.
+\item Apply deterministic routing and human-review safeguards.
+\item Compare agentic and non-agentic architectures empirically.
+\end{itemize}
+
+\Needspace{5\baselineskip}
+
+\subsection*{Research questions}
+
+\textbf{RQ1:} How does direct Gemini classification compare with a trained supervised classifier in a hybrid pipeline?
+
+
+\textbf{RQ2:} Does an agent controller improve observed classification or operational outcomes?
+
+
+\textbf{RQ3:} What changes when semantic retrieval is removed from the agent architecture?
+
+
+\textbf{RQ4:} How do the architectures differ in technical reliability, escalation behavior, and automated explanation support?
+
+
+\Needspace{8\baselineskip}
+
+\clearpage
+\section{Project Timeline and Design Decisions}
+
+The project evolved from a classification problem into a study of whether a tool-using system could make a defensible triage decision. At each stage, a result changed what the team built or measured next. The chronological experiment log and the final methodology document record those decisions~\cite{chronology,method}. Historical prototype results below are kept separate from the frozen comparison.
+
+\subsection{1. Frame the complaint triage problem}
+The project began with a practical question: can a complaint analyst get an appropriate category recommendation or be told that a case needs human review? The original target was at least 16 correct routing or escalation decisions in 20 predefined cases. The team chose banking, credit reporting and debt collection because these products were represented in the source corpus and because their boundaries can overlap in real complaint narratives. A complaint may mention a bank, a collector and a credit report at once. That overlap motivated the explicit human-review outcome.
+
+\subsection{2. Audit the corpus and define the labels}
+The CFPB archive initially contained 614,945 records. Only 21,640 had a nonempty narrative, and 20,664 had at least 30 words. Those screening figures described the archive. The later cleaned corpus for the three supported groupings contained 9,630 rows. The team retained the original product label and complaint ID alongside internal categories so it could trace decisions and test for leakage. The difference between raw archive size and eligible examples made corpus provenance and denominator tracking necessary.
+
+\subsection{3. Turn disagreements into an explicit annotation protocol}
+Aymane and Ghizlane independently annotated 20 complaints. They initially agreed on 10 and disagreed on 10, including cases at the boundaries between credit reporting and debt collection, and cases where one reviewer preferred escalation. Both reviewers approved all 10 resolutions~\cite{adjudication}. The final distribution was 8 credit reporting, 4 debt collection, 3 banking and 5 human review. The original reviews, consensus labels and exclusion manifest were kept distinct. The 50\% initial agreement is evidence that the task was ambiguous even for the reviewers.
+
+The team froze the reference set on 20 November 2026 and curtailed leakage by reserving 20 evaluation IDs plus 21 candidate near-duplicate IDs identified with character TF-IDF screening at 0.75 similarity or above. Of the 41 globally protected IDs, 36 matched the cleaned corpus, leaving 9,594 eligible rows. The same exclusion contract governed model fitting and index construction. The written freeze records both checksums and the remaining uncertainty about duplicates beyond the screen~\cite{freeze}.
+
+\subsection{4. Establish a supervised reference before adding an LLM}
+The team fit a TF-IDF and Logistic Regression pipeline on a stratified 80/20 development split with seed 42. The recorded artifact used 7,675 training and 1,919 validation rows. Its validation accuracy was 95.15\%, and its macro-F1 was 88.35\%. The difference showed why a single accuracy number was insufficient for imbalanced categories. These are development split metrics. Later final measurements use a different denominator and population.
+
+The classifier exposed category probabilities and positively influential features, which made its decisions easier to inspect. Those scores were left uncalibrated. Human review stayed outside the classifier's three-class label space, so the final decision needed its own policy layer.
+
+\subsection{5. Add retrieval and validate the real tool boundary}
+The team built a 9,594-record historical index using all-MiniLM-L6-v2, 384-dimensional L2-normalized vectors and cosine similarity~\cite{minilm}. Index metadata records model version, exclusion manifest hash, artifact hashes and zero protected IDs indexed. Query results include a case identifier, similarity score and excerpt. Historical similarity supplied context for investigation. A similar case cannot establish the facts of the current complaint.
+
+The initial live workflow used simulated ML tools to isolate Gemini planning, explanation, span checking and semantic verification. It returned human review under the configured policy. The team then connected the real classifier and retrieval adapters and validated their typed inputs and outputs. The real-retrieval development record shows Gemini selecting semantic search on a fictional mixed credit-reporting and debt-collection complaint. The integration layer reuses the agent's classification in the downstream pipeline so the stages share a single model result.
+
+\subsection{6. Make explanations inspectable and keep routing deterministic}
+The model generated explanations with supporting evidence. A span check compared cited text to the complaint, and a separate semantic step assessed support for material claims. The routing decision was made by Python. Automatic routing and independent approval were disabled, so even a strong category score and an accepted explanation led to human review. A configured confidence threshold of 0.85 did not grant authority to route. These decisions determined how the final metrics had to be interpreted.
+
+Later, Source V9 added an opt-in explanation-evidence recorder so a category recommendation, explanation and automated verdict could survive export even when a policy outcome had no category field. That record supported the final read-only reconstruction of hybrid category predictions. The earlier fictional development reviews of explanations did not independently validate the final 20 explanations.
+
+\subsection{7. Build comparisons that isolate useful questions}
+The first comparison infrastructure supported the non-agent hybrid, the full agent and the agent without retrieval. The team then implemented a standalone Gemini-only baseline to test whether the entire ML-and-agent system added value over direct classification. The common runner scored the same cases with shared rules, captured failures separately from intentional escalation and used configuration-specific tool registries. The no-retrieval variant therefore had to change the planner's available actions as well as disable the tool.
+
+\subsection{8. Reject runs that did not execute the intended experiment}
+\textbf{V4.} Two full-agent executions were incomplete. The logs did not establish the termination reasons. The team rejected V4 as a complete comparison and identified the need to record the agent lifecycle and termination status. A mismatch in planner and controller limits was subsequently corrected, but the surviving V4 evidence does not establish that it caused either failure.
+
+\textbf{V5.} All 32 recorded Gemini requests succeeded, while two executions requested unavailable tools. The team rejected V5. Successful requests had verified the wrong layer for that failure: a valid model response could still propose a tool that the controller could not run.
+
+\textbf{Source V8 and development experiment V6.} Changes \texttt{f099ef6} and \texttt{e7df1dc} synchronized the planner and controller limits and aligned the planner's permitted tools with the actual registry. The subsequent V6 development run reportedly completed 12/12 fictional comparisons and 36/36 Gemini requests. The team accepted this as integration evidence. Its fictional cases supplied no held-out accuracy result.
+
+\subsection{9. Freeze the execution protocol and run the final comparison}
+The team standardized the processor factory, fixed the full-agent limit at three tool calls and one retrieval attempt, and rotated variant order across the cases to reduce systematic exposure to time and quota conditions. The runner logged request attempts and lifecycle failures separately, bounded the request budget, and wrote a durable journal and checksummed result exports. The finalized adjudicated dataset schema was supported by source revision \texttt{3747317}. The final comparison used the same 20 complaints per architecture and produced 80 executions and 235 Gemini application request attempts~\cite{results}.
+
+The routing export left hybrid recommended categories empty when the final decision was human review. The team recovered those recommendations from the archived explanation-evidence export, scored them on the 15 category-labeled cases, and retained a missing no-retrieval prediction as an error. The archived evidence and ground truth remained intact.
+
+\subsection{10. Let the result revise the claim}
+Gemini-only had the strongest observed category accuracy at 14/15. Full agent and non-agent hybrid tied at 12/15 and agreed on the correct-versus-incorrect status of every labeled case. No retrieval achieved 11/15. The one-case difference coincided with a missing prediction, so the experiment could not establish a causal accuracy benefit from retrieval. The hybrid policy sent all 20 cases to review. Gemini-only routed all five reference-review cases. No configuration met the original 16/20 claim.
+
+This left a narrower engineering contribution: a system whose tool choices, evidence and final policy can be inspected. Future work would require a separate development procedure for routing authorization, a more representative evaluation set and independent explanation review.
+
+\subsection{11. Carry the implementation into the defence}
+The defence workflow added an interactive evidence desk and a Colab notebook that renders the three figures from archived aggregates. The fictional browser smoke test completed classifier and retrieval locally. The separate full-agent smoke test finished in about 10 seconds with five application attempts and a human-review outcome. The local regression suite passed 413 tests~\cite{delivery}. Those checks demonstrate local integration and test coverage. A fresh Colab runtime later completed the full notebook on Python 3.13.18.
+
+\paragraph{Source trail.} Chronology and rejected runs: \path{docs/experiment-log.md} and \path{docs/experimental-analysis-methodology.md}. Annotation and freeze: \path{docs/evaluation-adjudication.md} and \path{docs/evaluation-freeze.md}. Model and index figures: existing local classifier and retrieval metadata. Integration and defence validation: \path{docs/evidence/}. Final observations: \path{docs/final-experimental-results.md}. The evidence quoted here is aggregate and does not reproduce complaint narratives or case identifiers.
+
+\clearpage
+\section{Dataset and Data Preparation}
+
+\Needspace{5\baselineskip}
+
+\subsection*{Data source}
+
+The project uses the Consumer Financial Protection Bureau (CFPB) Consumer Complaint Database~\cite{cfpb}, with a development archive dated March 16, 2026.
+
+
+The initial dataset audit documented:
+
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Dataset characteristic & Count \\
+\midrule
+Original records & 614,945 \\
+Nonempty complaint narratives & 21,640 \\
+Narratives containing at least 30 words & 20,664 \\
+Duplicate complaint IDs in initial audit & 0 \\
+\bottomrule
+\end{tabularx}\end{center}
+
+These are initial-audit counts, not the final trained sample size.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Target classes}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+CFPB product grouping & Internal category \\
+\midrule
+Checking or savings account & \path{banking} \\
+Credit reporting or other personal consumer reports & \path{credit_reporting} \\
+Debt collection & \path{debt_collection} \\
+\bottomrule
+\end{tabularx}\end{center}
+
+Other products and ambiguous complaints may require human review. Human review is an evaluation/routing outcome, not a fourth Logistic Regression training class.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Preprocessing}
+
+The documented data-preparation policy includes removing records without complaint narratives, requiring at least 30 words, retaining valid complaint identifiers, checking duplicates, and preserving original CFPB product labels for traceability.
+
+
+Final evaluation complaints were excluded from training and retrieval resources according to the frozen experimental protocol.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Frozen evaluation set}
+
+The held-out evaluation contained 20 manually reviewed complaints.
+
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Reference outcome & Number \\
+\midrule
+Banking & 3 \\
+Credit reporting & 8 \\
+Debt collection & 4 \\
+Human review & 5 \\
+\textbf{Total} & \textbf{20} \\
+\bottomrule
+\end{tabularx}\end{center}
+
+This dataset was frozen before the final four-way evaluation. Final-holdout outcomes were not used to tune the models or routing thresholds.
+
+
+\Needspace{8\baselineskip}
+
+\section{System Architecture}
+
+ComplainSense combines conventional machine learning and LLM-assisted processing.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Supervised classification}
+
+The non-LLM classifier uses TF-IDF representations and Logistic Regression to predict one of the three supported categories.
+
+
+The classification interface returns the predicted category, class probabilities, confidence, and influential features.
+
+
+Classifier probabilities are not assumed to be automatically calibrated real-world confidence estimates.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Semantic retrieval}
+
+Semantic retrieval uses Sentence-Transformer embeddings and similarity search to identify relevant historical complaints.
+
+
+Retrieved cases include identifiers, similarity scores, and supporting excerpts.
+
+
+Historical examples provide context but do not independently prove the category of a new complaint.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Gemini and the agent controller}
+
+Gemini supports structured planning, explanation generation, and semantic verification.
+
+
+In the evaluated full-agent configuration, the agent was restricted to three tool calls and one retrieval attempt.
+
+
+The implementation uses explicit tool contracts and bounded execution rather than allowing unrestricted tool invocation.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Explainable processing}
+
+The downstream pipeline produces a category recommendation, a human-readable explanation, supporting evidence, and a semantic-verification assessment.
+
+
+Source spans are checked against the original complaint. The semantic verifier evaluates whether the explanation contains unsupported material claims.
+
+
+Automated verification is distinct from independent human review.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Deterministic routing}
+
+Final routing is controlled by Python policy checks rather than by Gemini alone.
+
+
+The evaluated hybrid systems had:
+
+
+\begin{itemize}
+\item Automatic routing disabled.
+\item Independent routing approval disabled.
+\item A configured confidence threshold of 0.85.
+\item Fail-closed escalation to human review.
+\end{itemize}
+
+As a result, the hybrid systems could produce category recommendations but were not authorized to dispatch complaints automatically.
+
+
+\Needspace{8\baselineskip}
+
+\section{Experimental Methodology}
+
+\Needspace{5\baselineskip}
+
+\subsection*{Compared architectures}
+
+\textbf{Architecture A --- Gemini-only:} Direct structured Gemini classification without the trained ML classifier, retrieval, or agent controller.
+
+
+\textbf{Architecture B --- Non-agent hybrid:} TF-IDF/Logistic Regression classification followed by explanation and verification, without Gemini-directed tool planning or historical-case retrieval.
+
+
+\textbf{Architecture C --- Full agent:} Bounded Gemini-directed tool orchestration with classification, semantic retrieval, explanation, and verification.
+
+
+\textbf{Architecture D --- No-retrieval agent:} The agent architecture with semantic retrieval disabled.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Execution protocol}
+
+All four architectures processed the same 20 frozen complaints.
+
+
+The runner rotated architecture order across cases to avoid always giving one architecture the same execution position.
+
+
+The experiment used Gemini model \path{gemini-3.5-flash-lite}, with application-level caching disabled and one application attempt per request.
+
+
+A shared rate budget and a lifetime request cap controlled application-level request attempts.
+
+
+The final experiment recorded 80 architecture-case executions and 235 Gemini request attempts.
+
+
+A durable execution journal preserved execution evidence. Completed results were exported with SHA-256 checksums.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Metrics}
+
+The study distinguishes:
+
+
+\begin{enumerate}
+\item Category recommendation accuracy on the 15 category-labeled cases.
+\item Correct final routing or human-review decisions on all 20 cases.
+\item Technical processing failures.
+\item Explanation evidence and automated verification coverage.
+\item Paired, case-level correctness differences.
+\end{enumerate}
+
+Missing category predictions are counted as incorrect when reporting accuracy over the 15 reference category cases.
+
+
+The final report does not treat routing accuracy as interchangeable with classification accuracy.
+
+
+\clearpage
+
+\Needspace{8\baselineskip}
+
+\section{Experimental Results}
+
+\Needspace{5\baselineskip}
+
+\subsection*{Classification accuracy}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Architecture & Correct / 15 & Accuracy \\
+\midrule
+Gemini-only & 14/15 & \textbf{93.3\%} \\
+Non-agent hybrid & 12/15 & 80.0\% \\
+Full agent & 12/15 & 80.0\% \\
+No-retrieval agent & 11/15 & 73.3\% \\
+\bottomrule
+\end{tabularx}\end{center}
+
+For hybrid architectures, recommended categories were recovered from the saved explanation-evidence artifacts because the routing-summary records did not expose those categories when the final decision was \path{HUMAN_REVIEW}.
+
+
+No additional inference was performed to recover these results.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Per-class results}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Category & Gemini-only & Non-agent & Full agent & No retrieval \\
+\midrule
+Banking (3) & 3/3 & 3/3 & 3/3 & 2/3 \\
+Credit reporting (8) & 8/8 & 6/8 & 6/8 & 6/8 \\
+Debt collection (4) & 3/4 & 3/4 & 3/4 & 3/4 \\
+\bottomrule
+\end{tabularx}\end{center}
+
+The full agent and non-agent hybrid produced identical correct/incorrect outcomes across all 15 category-labeled cases.
+
+
+The no-retrieval system had one missing banking prediction.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Routing outcomes}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Architecture & Routing accuracy & Human reviews & Incorrect routes \\
+\midrule
+Gemini-only & 70.0\% & 0 & 6 \\
+Non-agent & 25.0\% & 20 & 0 \\
+Full agent & 25.0\% & 20 & 0 \\
+No retrieval & 25.0\% & 20 & 0 \\
+\bottomrule
+\end{tabularx}\end{center}
+
+All hybrid architectures escalated every complaint because of their configured safety policy.
+
+
+Gemini-only routed all 20 complaints, including all five cases whose reference outcome required human review.
+
+
+The architectures therefore did not have equivalent automatic routing permissions.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Explanation verification}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Architecture & Generated explanations & Automated supported verdicts \\
+\midrule
+Gemini-only & Not applicable & Not applicable \\
+Non-agent & 20/20 & 20/20 \\
+Full agent & 20/20 & 19/20 \\
+No retrieval & 19/20 & 17/20 \\
+\bottomrule
+\end{tabularx}\end{center}
+
+These verdicts reflect automated semantic assessment. They do not constitute independent human verification.
+
+
+The no-retrieval architecture had one recognized processing failure.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Original research hypothesis}
+
+The original hypothesis proposed at least 16 correct final routing or escalation decisions among the 20 complaints.
+
+
+The observed results were:
+
+
+\begin{itemize}
+\item Gemini-only: 14/20 correct.
+\item Non-agent: 5/20 correct.
+\item Full agent: 5/20 correct.
+\item No retrieval: 5/20 correct.
+\end{itemize}
+
+\textbf{The original 16/20 routing hypothesis was not achieved by any evaluated architecture.}
+
+
+For the hybrid architectures, this result is strongly affected by the intentional prohibition of automatic routing.
+
+
+\Needspace{8\baselineskip}
+
+\section{Discussion}
+
+\Needspace{5\baselineskip}
+
+\subsection*{Does agent orchestration improve classification?}
+
+Not in this evaluation.
+
+
+The full agent and non-agent baseline each classified 12 of 15 category-labeled complaints correctly, with identical case-level correctness outcomes.
+
+
+This experiment does not demonstrate a category-accuracy benefit from adding agent-directed orchestration.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Does retrieval improve performance?}
+
+The full agent correctly categorized one more case than the no-retrieval variant.
+
+
+However, the difference was associated with a missing no-retrieval prediction. It does not prove a general causal improvement from semantic retrieval.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{How should routing safety be interpreted?}
+
+The Gemini-only baseline achieved the strongest category accuracy but did not appropriately escalate any of the five reference human-review cases.
+
+
+The hybrid systems avoided automatic routes entirely, but escalated 15 category-labeled cases that did not require human review according to the reference annotations.
+
+
+This illustrates a trade-off between permissive classification and conservative escalation.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Explanation grounding and traceability}
+
+The hybrid systems generated explanations with recorded evidence and automated verification outcomes.
+
+
+These records improve auditability and support subsequent human assessment, but the automated verdicts alone cannot establish explanation correctness.
+
+
+\Needspace{8\baselineskip}
+
+\section{Limitations}
+
+The study has several important limitations:
+
+
+\begin{itemize}
+\item The final holdout contains only 20 cases.
+\item Category frequencies are unequal.
+\item The routing permissions differ between architectures.
+\item Automated semantic verification is not independent human review.
+\item One no-retrieval case experienced a processing failure.
+\item Observed accuracy differences are small in absolute case counts.
+\item Request-attempt counts do not measure monetary API cost.
+\item The results do not establish production readiness or general architectural superiority.
+\end{itemize}
+
+We make no statistical significance or general population-level performance claim from this small final holdout.
+
+
+\Needspace{8\baselineskip}
+
+
+\section{Follow-up experiments: automatic routing}
+
+\subsection*{Round 2: existing gates with local routing enabled}
+The frozen full agent could recommend a category while its standard policy returned human review. Round 2 scored the local preview outcome on 20 new fictional complaints, five per reference outcome. At the existing 0.85 classifier cutoff, seven cases routed correctly, five were correctly escalated and zero routed incorrectly. The result was \textbf{12/20}. Eight in-scope complaints went to review even though the classifier gave the correct category recommendation on 14 of the 15 in-scope cases. The run used 35 Gemini attempts and had zero technical failures. The score cutoff was the main observed bottleneck.~\cite{routingfollowup}
+
+\subsection*{Select on development and lock before testing}
+We used 36 fictional development cases and reserved 20 separate fictional cases for testing. The candidate search prioritized correct routes while rejecting configurations that produced wrong routes from development classifier scores. The selected rule used cutoffs of 0.90 for banking, 0.50 for credit reporting and 0.80 for debt collection, with a minimum top-two score gap of 0.10. The classifier scores are uncalibrated.
+
+Both policies shared one set of live explanations, quote checks and Gemini semantic verdicts on each eligible case. This study used the direct pipeline. It omitted agent planning and historical retrieval to isolate routing. The new policy scored \textbf{26/36 vs.\ 22/36} on development. Both rules kept all ten reference reviews and made zero wrong routes. We froze the selected rule before processing any fresh case.~\cite{routingfollowup}
+
+\subsection*{Paired result on the same 20 fresh cases}
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Correct routes & Correct reviews & Wrong routes & Total \\
+\midrule
+Global 0.85 & 7 & 5 & 0 & 12/20 \\
+Category cutoffs and score gap & 13 & 5 & 0 & \textbf{18/20} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The selected policy recovered three credit-reporting routes and three debt-collection routes, preserving all five banking routes and all five reference reviews. It sent the remaining two credit-reporting cases to human review. The paired study used 32 Gemini attempts on development and 26 on the fresh cases, with zero technical failures.~\cite{routingfollowup}
+
+This met the \textbf{16/20} target in a separate synthetic test. The reference labels were provisional and had no independent review. These are local routing outcomes and no complaint was dispatched. The original frozen evaluation remains the primary academic comparison. Its earlier result used different data and routing permissions and remains part of the record.
+
+\section{Conclusion and Future Work}
+
+ComplainSense successfully integrates supervised complaint classification, semantic retrieval, Gemini-based orchestration, evidence-linked explanations, semantic verification, and deterministic routing controls.
+
+
+The frozen evaluation showed that Gemini-only achieved the highest observed category accuracy, while the full agent did not outperform the non-agent baseline on the tested cases.
+
+
+The frozen hybrids demonstrated conservative escalation. The later paired routing study reached 18/20 versus 12/20 on fresh fictional cases with the same evidence checks. Independent reference review and production validation remain open.~\cite{routingfollowup}
+
+
+Future work may include larger independently annotated evaluation sets, human explanation-quality assessment, development-set confidence calibration, and controlled evaluation of automatic routing after independent safety approval.
+
+
+The contribution of this project is an auditable AI-assisted complaint analysis prototype with a reproducible experimental comparison and transparent reporting of its limitations.
+
+
+\Needspace{8\baselineskip}
+
+\section{Reproducibility and Supporting Material}
+
+\textbf{Executed source commit:} \path{3747317}.
+
+
+\textbf{Final results documentation commit:} \path{e7d489b}.
+
+
+\textbf{Frozen ground-truth SHA-256:}
+
+
+\path{94f2d6244cd3ea43d815ac623004ae88f668461cd079b891aba8cbaa1d866bb2}
+
+
+\textbf{Detailed supporting documents:}
+
+
+\begin{itemize}
+\item \emph{Experimental Methodology} (\path{../docs/experimental-analysis-methodology.md})
+\item \emph{Final Experimental Results} (\path{../docs/final-experimental-results.md})
+\item \emph{Dataset Category Mapping} (\path{../docs/category_mapping.md})
+\item \emph{Evaluation Freeze} (\path{../docs/evaluation-freeze.md})
+\item \emph{Evaluation Adjudication} (\path{../docs/evaluation-adjudication.md})
+\item \emph{Agent Architecture Design} (\path{../docs/agent-architecture.md})
+\item \emph{Explainable Routing Specification} (\path{../docs/explainable-routing.md})
+\end{itemize}
+
+The agent architecture and routing specification linked above include earlier proposed-design material. The final evaluated configuration, experimental methodology, and results take precedence where those historical proposals differ from the implemented system.
+
+
+The immutable experiment results are stored privately on the experiment machine, outside public Git version control.
+
+
+\Needspace{8\baselineskip}
+
+\section{Defence and demonstration}
+
+The \emph{Colab notebook} (\path{../notebooks/defence/ComplainSense.ipynb}) loads the existing trusted artifacts, checks protected-ID exclusion, produces three archived-result figures and runs one fictional live case. It does not train, tune or rerun the frozen evaluation. In a fresh Colab runtime, all three figures rendered, artifact checks and regression tests passed, and the fictional case returned a banking route preview. Colab reported package-version conflicts with preinstalled libraries during setup.
+
+
+The \emph{interactive evidence desk} (\path{../demo/README.md}) exposes actual probabilities, retrieval observations, explanation evidence, verification and routing separately. It offers a real-ML mode without Gemini and a full live-agent mode. It does not substitute fabricated outputs when components fail. Local browser validation completed a fictional real-ML/retrieval case; historical screen metrics remain fixed.
+
+
+The \emph{defence runbook} (\path{../docs/defence-runbook.md}) includes the ten-minute demo, Q\&A answers and submission checklist. The professor brief requests a jury-selected evaluation case live. Clarify that requirement against the project instruction to avoid frozen-case reruns before the defence; no such rerun has been added here.
+
+
+\Needspace{5\baselineskip}
+
+\subsection*{Architecture diagram}
+
+\architecture
+
+\Needspace{5\baselineskip}
+
+\subsection*{Source notes and citations}
+
+Measured results and confusion counts: \emph{final experimental results} (\path{../docs/final-experimental-results.md}), documentation revision e7d489b, executed source 3747317. Protocol and validity: \emph{experimental methodology} (\path{../docs/experimental-analysis-methodology.md}). Implemented limits and policy: \path{src/evaluation/processor_factory.py} and \path{src/pipeline/routing_policy.py}. Data protection: \path{src/common/evaluation_holdout.py}. Dataset origin: CFPB Consumer Complaint Database, as recorded in the project dataset audit; initial-audit counts must not be confused with classifier training counts. Submission requirements: ESIN-UIR Artificial Intelligence course project, session 1, provided professor brief, pp. 1--3~\cite{brief}.
+
+
+The public aggregate JSON is transcribed from the documented frozen result tables. Its figure generator performs no inference. It is a derived summary, not the original private experiment evidence or an independent replication.
+
+\clearpage
+\section{Archived evaluation figures}
+These figures reproduce the aggregate tables in the final results documentation; they do not rerun inference.
+\begin{minipage}{\linewidth}
+\begin{center}\includegraphics[width=.92\linewidth]{category_accuracy.png}\end{center}
+\textbf{Category recommendation accuracy:} 15 labeled cases; missing predictions count as incorrect.
+\end{minipage}
+\clearpage
+\begin{center}\includegraphics[width=.88\linewidth]{confusion_matrices.png}\end{center}
+\textbf{Confusion matrices:} rows are reference categories, columns are predictions including missing values.
+\begin{center}\includegraphics[width=.92\linewidth]{routing_reliability.png}\end{center}
+\textbf{Routing and reliability:} 20 cases; automatic-routing permissions differ between architectures.
+
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{cfpb}
+Consumer Financial Protection Bureau. \emph{Consumer Complaint Database}.
+\url{https://www.consumerfinance.gov/data-research/consumer-complaints/}
+
+\bibitem{minilm}
+Sentence Transformers. \emph{all-MiniLM-L6-v2 Model Card}.
+\url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}
+
+\bibitem{brief}
+ESIN, Université Internationale de Rabat. \emph{Artificial Intelligence, 4th Year:
+Course Project, Session 1}. Course handout, pp.~1--3.
+
+\bibitem{chronology}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Chronological Experiment Log}.
+Project documentation, 2026. \path{docs/experiment-log.md}.
+
+\bibitem{adjudication}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Evaluation Adjudication}.
+Project documentation, 2026. \path{docs/evaluation-adjudication.md}.
+
+\bibitem{freeze}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Evaluation Freeze}.
+Project documentation, 2026. \path{docs/evaluation-freeze.md}.
+
+\bibitem{method}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Experimental Analysis and Methodology}.
+Project documentation, 2026. \path{docs/experimental-analysis-methodology.md}.
+
+\bibitem{results}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Final Experimental Results and Discussion}.
+Project documentation, 2026. \path{docs/final-experimental-results.md}.
+Experiment source revision \texttt{3747317}. Results documentation revision \texttt{e7d489b}.
+
+\bibitem{delivery}
+A. Khoulali and G. Chahid. \emph{ComplainSense: Defence Delivery Validation}.
+Project documentation, 2026. \path{docs/evidence/defence-delivery-validation.md}.
+
+\bibitem{routingfollowup}
+A. Khoulali and G. Chahid. \emph{ComplainSense Routing Follow-up Experiments}.
+Project records, 2026. \path{docs/routing-followup.md}; aggregate data in \path{report/routing_followup_results.json}.
+\end{thebibliography}
+
+\end{document}

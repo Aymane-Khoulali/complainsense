@@ -1,0 +1,200 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ComplainSense / Evidence desk</title>
+<style>
+:root{color-scheme:dark;--ink:#eaf3f5;--muted:#a3b6be;--line:#2b424d;--mint:#91f8cd}*{box-sizing:border-box}body{margin:0;background:#091820;color:var(--ink);font:16px/1.6 system-ui,sans-serif}header{padding:22px 4vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}b.brand{letter-spacing:-1px;font-size:23px}.tag{color:var(--mint)}main{max-width:1500px;margin:auto;padding:42px 4vw}.eyebrow{letter-spacing:3px;font-size:14px;color:var(--mint)}h1{font-size:clamp(36px,5vw,70px);line-height:1.05;letter-spacing:-3px;margin:12px 0 20px;max-width:780px}p{color:var(--muted)}.grid{display:grid;grid-template-columns: minmax(320px,.9fr) minmax(360px,1.2fr);gap:30px;margin-top:32px}.panel{border:1px solid var(--line);padding:26px;background:#10232d}.label{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}textarea{width:100%;min-height:205px;background:#091820;border:1px solid var(--line);padding:18px;color:white;font:inherit;resize:vertical;margin:15px 0}button,select{font:inherit;padding:11px 15px;border:1px solid var(--line);background:#19333f;color:var(--ink);cursor:pointer}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button.primary{background:var(--mint);color:#09261d;font-weight:700;margin-top:18px;width:100%}button:disabled{opacity:.5;cursor:wait}.samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.samples button{font-size:14px}select{width:100%}.empty{padding:50px 0;color:var(--muted)}h2{font-size:27px;letter-spacing:-1px;margin:12px 0}.decision{border-left:4px solid #ffc579;padding:10px 18px;background:#382d20;margin:20px 0}progress{width:100%;height:9px;accent-color:var(--mint)}.prob{display:flex;justify-content:space-between;margin-top:12px}.case{border-top:1px solid var(--line);padding:15px 0}.quote{color:var(--ink)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:14px}.history{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}.history article{background:#091820;padding:22px}.big{font-size:32px;letter-spacing:-1px}footer{margin-top:25px;font-size:14px;color:var(--muted)}.error{color:#ffd0a3}@media(max-width:800px){.grid{grid-template-columns:1fr}.history{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}.panel{padding:18px}}
+
+.grid{align-items:start}.panel{min-width:0}.record{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+.record div{background:#142e35;padding:14px 16px;border-top:3px solid var(--mint);min-width:0}
+.record .route{background:#382d20;border-color:#ffc579}.record strong{display:block;font-size:clamp(20px,2.3vw,29px);line-height:1.2;margin-top:6px;overflow-wrap:anywhere}
+.route-note{margin:10px 0 18px}.evidence{border-top:1px solid var(--line);padding:17px 0}
+.evidence h3,.match h3{margin:0 0 6px;font-size:20px}.evidence p,.match p{margin:7px 0}.evidence blockquote{margin:9px 0;padding:9px 14px;border-left:3px solid var(--mint);background:#091820;overflow-wrap:anywhere}
+.verdict{display:inline-block;margin-top:10px;font-weight:700;color:var(--mint)}.verdict.pending{color:#ffc579}
+.match{border-top:1px solid var(--line);padding:16px 0}.match p{overflow-wrap:anywhere}.meta{font-size:14px;color:var(--muted)}details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer;color:var(--mint);font-weight:600}summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.fallback{margin:0 0 16px}.status-detail{margin:0 0 12px;font-size:14px}
+@media(max-width:460px){.record{grid-template-columns:1fr}.record strong{font-size:23px}}
+
+.preview-control{display:block;margin:15px 0 0;color:var(--ink)}.preview-control input{accent-color:var(--mint);margin-right:7px}
+#preview-note{margin:4px 0 0}.record .route.preview-approved{background:#142e35;border-color:var(--mint)}
+</style>
+<header><b class="brand">ComplainSense<span class="tag"> /</span></b><span>Evidence desk · UIR research prototype</span></header>
+<main><div class="eyebrow">FROM COMPLAINT TO EVIDENCE</div><h1>A recommendation.<br>A reason you can inspect.</h1><p>Examine model probabilities, historical context, and the path to human review.</p>
+<div class="grid"><section class="panel"><div class="label">Complaint workspace</div><h2>Bring a case to the desk.</h2><div class="samples"><button data-sample="banking">Banking</button><button data-sample="credit">Credit report</button><button data-sample="ambiguous">Ambiguous</button></div><label for="complaint">Complaint narrative</label><textarea id="complaint" maxlength="6000" placeholder="Use a fictional complaint. Do not enter personal information."></textarea><label for="mode">Analysis mode</label><select id="mode"><option value="ml">ML only · classification and retrieval</option><option value="live">Full agent · sends text to Gemini</option></select><div id="preview-options" hidden><label class="preview-control"><input id="routing-preview" type="checkbox" aria-describedby="preview-note" checked> Enable local routing preview</label><p id="preview-note" class="meta">Shows where the case would go if automated checks pass. No complaint is sent to a queue.</p></div><button class="primary" id="run">Analyze complaint</button><p id="status" role="status" aria-live="polite">Choose a fictional case and an analysis mode.</p></section>
+<section class="panel" aria-label="Analysis results"><div class="label">Decision record</div><div id="results" class="empty">Run a complaint to see the recommendation, routing decision, and evidence.</div></section></div>
+<section class="history" aria-label="Archived category accuracy"><article><div class="label">Gemini only</div><div class="big">14 / 15</div><span>93.3% category accuracy</span></article><article><div class="label">Non-agent</div><div class="big">12 / 15</div><span>80.0% category accuracy</span></article><article><div class="label">Full agent</div><div class="big">12 / 15</div><span>80.0% category accuracy</span></article><article><div class="label">No retrieval</div><div class="big">11 / 15</div><span>73.3% · one missing prediction</span></article></section>
+<footer>Archived experiment · 30 Nov 2026 · source 3747317 · 20 cases / 80 executions / 235 request attempts. These historical metrics do not change when you test a complaint. All evaluated hybrids escalated all 20 cases with automatic routing disabled in the frozen experiment.</footer>
+<details aria-label="Synthetic routing follow-ups">
+  <summary>Synthetic routing follow-ups</summary>
+  <p>The full-agent preview scored <strong>12/20</strong> at the global 0.85 cutoff in Round 2.</p>
+  <p>In a separate paired study, the locked category-and-gap rule scored <strong>18/20</strong> against
+    <strong>12/20</strong> for the global rule on the same 20 cases. Both preserved all five reviews and made zero wrong routes.</p>
+  <p class="meta">This study used provisional fictional labels and the direct pipeline without planning or retrieval.
+    The live Full agent preview continues to use its existing 0.85 rule.</p>
+</details></main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const samples={banking:'An unauthorized withdrawal appeared on my checking account. I contacted my bank twice but the transaction has not been reversed.',credit:'My credit report lists a loan I never opened. I disputed the entry with the reporting agency and it is still being reported.',ambiguous:'A debt collection agency claims I owe money for an account I do not recognize. The same debt also appears on my credit report as a delinquent account. I disputed the information with both companies, but neither has explained whether the debt belongs to me or corrected the credit report.'};
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{$('complaint').value=samples[b.dataset.sample]});
+
+const verdictLabels = {
+  SUPPORTED: 'Supported',
+  CONTRADICTED: 'Contradicted',
+  INSUFFICIENT: 'Insufficient support',
+  NOT_EVALUATED: 'Not evaluated'
+};
+const categoryLabels = {banking:'Banking', credit_reporting:'Credit reporting', debt_collection:'Debt collection'};
+const labelFor = category => categoryLabels[category] || category;
+
+function renderMatch(item) {
+  return '<p>' + esc(item.supporting_excerpt) + '</p><div class="meta">Historical case ' +
+    esc(item.complaint_id) + ' · cosine similarity ' + esc(item.similarity_score.toFixed(3)) + '</div>';
+}
+
+function renderResult(data, text, mode) {
+  const agentResponse = data.result || {};
+  const pipeline = agentResponse.pipeline_result || {};
+  const agent = agentResponse.agent_result || {};
+  const observation = tool => (agent.observations || []).find(item => item.tool === tool)?.result;
+  const classification = data.classification || pipeline.classification || observation('classify_complaint');
+  const category = pipeline.recommended_category || classification?.predicted_category;
+  const matches = (data.retrieval || observation('retrieve_similar_cases'))?.retrieved_cases || [];
+  const explanation = pipeline.explanation;
+  const verification = pipeline.verification;
+  const quote = (explanation?.supporting_evidence || []).find(span => span && text.includes(span));
+  const preview = data.routing_preview;
+  const decision = data.final_decision || agentResponse.final_decision || 'Unavailable';
+  const partial = mode === 'live' && (agent.status !== 'FINISHED' || pipeline.stage !== 'completed');
+  const policyDisabled = pipeline.routing?.policy_checks?.automatic_routing_enabled === false;
+  const reason = preview
+    ? (preview.decision === 'ROUTE'
+      ? 'The classifier score, case evidence, and automated verification passed the preview checks.'
+      : preview.reasons.join(' '))
+    : mode === 'ml'
+    ? 'ML-only mode sends the case to human review without running explanation or verification.'
+    : partial
+      ? agentResponse.escalation_reason || 'Full-agent analysis ended before all stages completed.'
+      : policyDisabled
+        ? 'Automatic routing is disabled, so a human makes the final decision.'
+        : agentResponse.escalation_reason || 'The routing policy applied its configured checks.';
+
+  const wouldRoute = preview?.decision === 'ROUTE';
+  const outcome = preview
+    ? (wouldRoute ? 'ROUTE · ' + labelFor(preview.destination) : preview.decision)
+    : decision;
+  const routeLabel = preview ? 'Local routing preview' : 'Final routing decision';
+  let html = '<div class="record"><div><span class="label">Suggested category</span><strong>' +
+    esc(labelFor(category) || 'Unavailable') + '</strong></div><div class="route' +
+    (wouldRoute ? ' preview-approved' : '') + '"><span class="label">' + routeLabel +
+    '</span><strong>' + esc(outcome) + '</strong></div></div><p class="route-note">' + esc(reason) + '</p>';
+  if (preview) {
+    html += '<p class="meta">Preview only. The standard policy returns ' + esc(decision) +
+      ' because it requires independent approval for automatic routing. Nothing was dispatched.</p>';
+  }
+
+  if (partial) html += '<button class="fallback" type="button">Run ML-only fallback</button>';
+  html += '<section class="evidence"><h3>Evidence from this complaint</h3>';
+  if (quote) html += '<blockquote>“' + esc(quote) + '”</blockquote>';
+  if (explanation?.generated_explanation) html += '<p>' + esc(explanation.generated_explanation) + '</p>';
+  if (!quote && !explanation?.generated_explanation) {
+    html += '<p>' + (mode === 'ml' ? 'Explanation did not run in ML-only mode.' : 'No explanation was returned.') + '</p>';
+  }
+  if (explanation && !quote) html += '<p class="meta">No exact quote from this complaint is available.</p>';
+  const verdict = verdictLabels[verification?.verdict] || 'Not run';
+  const verifierClass = verification?.verdict === 'SUPPORTED' ? 'verdict' : 'verdict pending';
+  html += '<div class="' + verifierClass + '">Automated verification: ' + esc(verdict) + '</div>';
+  if (verification?.rationale) html += '<p>' + esc(verification.rationale) + '</p>';
+  html += '</section>';
+
+  html += '<section class="match"><h3>Closest historical match</h3>';
+  if (matches.length) {
+    html += renderMatch(matches[0]) + '<p class="meta">Historical context only. Evidence for this case comes from its own complaint text.</p>';
+  } else {
+    html += '<p>No historical match was returned in this run.</p>';
+  }
+  html += '</section>';
+  if (classification) {
+    html += '<details><summary>Classifier scores</summary>';
+    for (const [name,value] of Object.entries(classification.class_probabilities || {})) {
+      const percent = (value * 100).toFixed(1) + '%';
+      html += '<div class="prob"><span>' + esc(labelFor(name)) + '</span><span>' + esc(percent) +
+        '</span></div><progress max="1" value="' + Number(value) + '" aria-label="' + esc(labelFor(name)) + ' score"></progress>';
+    }
+    html += '<p>Influential features: ' + esc(classification.influential_features?.join(', ')) +
+      '</p><p class="meta">Classifier scores are uncalibrated.</p></details>';
+  }
+  if (matches.length > 1) {
+    html += '<details><summary>Other historical matches (' + (matches.length - 1) + ')</summary>' +
+      matches.slice(1).map(item => '<div class="case">' + renderMatch(item) + '</div>').join('') + '</details>';
+  }
+  html += '<details><summary>Inspect execution record</summary><pre>' + esc(JSON.stringify(data,null,2)) + '</pre></details>';
+  return {html, partial};
+}
+
+function setBusy(busy) {
+  $('run').disabled = busy;
+  $('complaint').disabled = busy;
+  $('mode').disabled = busy;
+  $('routing-preview').disabled = busy;
+  document.querySelectorAll('[data-sample]').forEach(button => {button.disabled = busy;});
+  $('results').setAttribute('aria-busy', String(busy));
+}
+
+function wireFallback(text) {
+  const button = $('results').querySelector('.fallback');
+  if (button) button.onclick = () => {
+    $('mode').value = 'ml';
+    updateModeOptions();
+    $('complaint').value = text;
+    analyze('ml', text);
+  };
+}
+
+async function analyze(mode, text) {
+  if (text.length < 20) {
+    $('status').textContent = 'Enter at least 20 characters.';
+    return;
+  }
+  const routing_preview = mode === 'live' && $('routing-preview').checked;
+  setBusy(true);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), mode === 'live' ? 28000 : 35000);
+  const status = $('status');
+  const results = $('results');
+  results.className = 'empty';
+  results.textContent = mode === 'live' ? 'Waiting for the full-agent decision record…' : 'Running classification and retrieval…';
+  status.textContent = mode === 'live' ? 'Running the full agent. ML-only fallback is available if it cannot finish.' : 'Running in ML-only mode. No Gemini requests.';
+
+  try {
+    const response = await fetch('/api/analyze', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text,mode,routing_preview}), signal:controller.signal
+    });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || 'The analysis could not start.');
+    const record = renderResult(data, text, mode);
+    results.className = '';
+    results.innerHTML = record.html;
+    wireFallback(text);
+    status.textContent = (record.partial ? 'Full agent returned a partial result' : 'Analysis completed') +
+      ' in ' + data.seconds + 's · ' + (data.attempts !== undefined ? data.attempts + ' Gemini attempts' : 'no Gemini requests') + '.';
+  } catch (error) {
+    const timedOut = error.name === 'AbortError';
+    status.textContent = timedOut
+      ? (mode === 'live' ? 'Full-agent analysis exceeded 28 seconds.' : 'ML-only analysis exceeded 35 seconds.')
+      : error.message;
+    results.className = 'error';
+    results.innerHTML = '<p>No decision record was returned.</p>' +
+      (mode === 'live' ? '<button class="fallback" type="button">Run ML-only fallback</button>' : '');
+    wireFallback(text);
+  } finally {
+    clearTimeout(timer);
+    setBusy(false);
+  }
+}
+
+function updateModeOptions() {
+  $('preview-options').hidden = $('mode').value !== 'live';
+}
+$('mode').addEventListener('change', updateModeOptions);
+updateModeOptions();
+$('run').onclick = () => analyze($('mode').value, $('complaint').value.trim());
+</script></html>

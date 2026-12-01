@@ -6,6 +6,10 @@
 
 **Authors:** Aymane Khoulali and Ghizlane Chahid
 
+**Supervisor:** Pr. Youness ELMARHRAOUI
+
+**LaTeX edition:** [editable sources](latex/README.md) · [compiled portfolio PDF](ComplainSense-portfolio-report.pdf)
+
 **Project type:** Academic research prototype and experimental evaluation
 
 ---
@@ -45,6 +49,16 @@ intelligence, LLM, AI agents, retrieval, explainability, routing,
 experimental evaluation.
 
 ---
+
+## Project Timeline and Design Decisions
+
+The project moved from corpus screening and independent annotation to a trained
+classifier, real retrieval, Gemini planning, evidence verification and guarded routing.
+V4 exposed incomplete agent runs with unknown termination causes. V5 identified
+unavailable-tool failures despite successful API requests. The team aligned planner
+and controller limits and tool registries, then checked the corrections on fictional
+cases in V6. The final frozen study compared four configurations on the same 20 cases.
+The long LaTeX report documents 11 stages and the reason for each design change.
 
 ## 1. Introduction
 
@@ -432,6 +446,15 @@ performance claim from this small final holdout.
 
 ---
 
+## Routing follow-ups
+
+The original frozen evaluation remains the primary academic result. Full agent matched 5/20 final decisions with routing disabled, and Gemini-only matched 14/20. None reached 16/20 in that configuration.
+
+- **Round 2, full-agent preview:** 12/20 on 20 new fictional cases with the 0.85 cutoff, including seven correct routes, five correct escalations and zero wrong routes. The classifier selected the right category on 14/15 in-scope cases, while eight in-scope cases went to review.
+- **Paired study:** the category-and-gap rule won 26/36 vs. 22/36 on development. Its cutoffs were locked at banking 0.90, credit reporting 0.50 and debt collection 0.80, with a minimum score gap of 0.10. On the same 20 fresh cases it scored **18/20 vs. 12/20** with 13 vs. seven correct routes, five correct escalations each, zero wrong routes and zero technical failures. Both policies shared live evidence checks in the direct pipeline without agent planning or retrieval.
+
+The 16/20 target was met within this separate synthetic test. The fictional reference labels were provisional and had no independent review. This evaluated local routing outcomes and dispatched no complaints.
+
 ## 8. Conclusion and Future Work
 
 ComplainSense successfully integrates supervised complaint
@@ -487,3 +510,58 @@ historical proposals differ from the implemented system.
 
 The immutable experiment results are stored privately on the
 experiment machine, outside public Git version control.
+
+## 10. Defence and portfolio delivery
+
+The [Colab notebook](../notebooks/defence/ComplainSense.ipynb) loads the existing
+trusted artifacts, checks protected-ID exclusion, produces three archived-result
+figures and runs one fictional live case. It does not train, tune or rerun the
+frozen evaluation. In a fresh Colab runtime, all three figures rendered, artifact checks and regression tests passed, and the fictional case returned a banking route preview. Colab reported package-version conflicts with preinstalled libraries during setup.
+
+The [interactive evidence desk](../demo/README.md) exposes actual probabilities,
+retrieval observations, explanation evidence, verification and routing separately.
+It offers a real-ML mode without Gemini and a full live-agent mode. It does not
+substitute fabricated outputs when components fail. Local browser validation
+completed a fictional real-ML/retrieval case; historical screen metrics remain fixed.
+
+The [defence runbook](../docs/defence-runbook.md) includes the ten-minute demo,
+Q&A answers and submission checklist. The professor brief requests a jury-selected
+evaluation case live. Clarify that requirement against the project instruction to
+avoid frozen-case reruns before the defence; no such rerun has been added here.
+
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    A[Complaint] --> B[Bounded Gemini planner]
+    B --> C[TF-IDF + Logistic Regression]
+    B --> D[Optional semantic retrieval]
+    C --> E[Evidence-linked explanation]
+    D --> E
+    E --> F[Span checks + semantic verification]
+    F --> G[Deterministic Python policy]
+    G --> H[HUMAN_REVIEW with routing disabled]
+```
+
+### Source notes and citations
+
+Measured results and confusion counts: [final experimental results](../docs/final-experimental-results.md),
+documentation revision e7d489b, executed source 3747317. Protocol and validity:
+[experimental methodology](../docs/experimental-analysis-methodology.md).
+Implemented limits and policy: `src/evaluation/processor_factory.py` and
+`src/pipeline/routing_policy.py`. Data protection: `src/common/evaluation_holdout.py`.
+Dataset origin: CFPB Consumer Complaint Database, as recorded in the project dataset
+audit; initial-audit counts must not be confused with classifier training counts.
+Submission requirements: ESIN-UIR Artificial Intelligence course project, session 1,
+provided professor brief, pp. 1-3. No new external literature claims are introduced.
+
+The public aggregate JSON is transcribed from the documented frozen result tables.
+Its figure generator performs no inference. It is a derived summary, not the original
+private experiment evidence or an independent replication.
+
+## References
+
+- Consumer Financial Protection Bureau. Consumer Complaint Database.
+- Sentence Transformers. all-MiniLM-L6-v2 model card.
+- ESIN, Université Internationale de Rabat. Artificial Intelligence, 4th Year: Course Project, Session 1.
+- ComplainSense. [Original method](../docs/experimental-analysis-methodology.md), [frozen results](../docs/final-experimental-results.md), and [routing follow-ups](../docs/routing-followup.md).

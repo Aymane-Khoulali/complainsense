@@ -4,6 +4,8 @@
 
 Artificial Intelligence Course Project — 4th Year, UIR
 
+**Supervisor:** Pr. Youness ELMARHRAOUI
+
 ## Team
 
 - **Aymane Khoulali** — Technical Lead, Infrastructure, Data Engineering, Classification, Retrieval, and Integration
@@ -70,7 +72,17 @@ The final notebook must execute from top to bottom in a clean Google Colab runti
 
 ## Status
 
-Phase 1 — Project foundation and environment setup.
+Frozen four-way evaluation and comprehensive report completed.
+Local defence demo, three aggregate evaluation figures, and a Colab notebook are available.
+A fresh Google Colab run completed all cells on Python 3.13.18. Setup reported package-version conflicts with preinstalled libraries.
+
+- [Comprehensive portfolio report](report/README.md)
+- [LaTeX report sources](report/latex/README.md)
+- [Portfolio PDF](report/ComplainSense-portfolio-report.pdf)
+- [Colab notebook](notebooks/defence/ComplainSense.ipynb)
+- [Local evidence desk](demo/README.md)
+- [Routing follow-up experiments](docs/routing-followup.md)
+- [Defence runbook](docs/defence-runbook.md)
 
 ## Security
 
