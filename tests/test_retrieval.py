@@ -47,17 +47,14 @@ def test_retrieval_results():
 
 
 def test_retrieval_excludes_query_id():
-    results = retrieve_similar(
-        QUERY,
-        top_k=5,
-        exclude_id="20616175",
-    )
+    baseline = retrieve_similar(QUERY, top_k=6)
+    excluded = baseline[0]["complaint_id"]
 
-    assert len(results) == 5
-    assert all(
-        item["complaint_id"] != "20616175"
-        for item in results
-    )
+    results = retrieve_similar(QUERY, top_k=5, exclude_id=excluded)
+
+    assert [item["complaint_id"] for item in results] == [
+        item["complaint_id"] for item in baseline[1:]
+    ]
 
 
 @pytest.mark.parametrize(

@@ -25,13 +25,13 @@ debt belongs to me or corrected the credit report.
 
 ## Retrieved Cases
 
-| Complaint ID | Cosine similarity |
-|---|---:|
-| 20800913 | 0.8072 |
-| 20582403 | 0.8009 |
-| 20117494 | 0.7943 |
-| 20292881 | 0.7866 |
-| 20048239 | 0.7765 |
+| Rank | Cosine similarity |
+|---:|---:|
+| 1 | 0.8072 |
+| 2 | 0.8009 |
+| 3 | 0.7943 |
+| 4 | 0.7866 |
+| 5 | 0.7765 |
 
 ## Gemini Agent Decisions
 

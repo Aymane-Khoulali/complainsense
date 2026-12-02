@@ -12,18 +12,7 @@
 
 ## Resolved disagreements
 
-| Complaint ID | Aymane | Ghizlane | Final label |
-|---|---|---|---|
-| 20755682 | human_review | credit_reporting | human_review |
-| 19976067 | human_review | credit_reporting | credit_reporting |
-| 19972811 | human_review | credit_reporting | credit_reporting |
-| 20387549 | human_review | credit_reporting | credit_reporting |
-| 19886672 | credit_reporting | debt_collection | credit_reporting |
-| 20383404 | credit_reporting | debt_collection | debt_collection |
-| 20108916 | credit_reporting | banking | banking |
-| 20505648 | human_review | banking | human_review |
-| 20479761 | human_review | banking | human_review |
-| 20780232 | credit_reporting | human_review | human_review |
+The reviewers jointly adjudicated all ten disagreements. The public protocol records aggregate agreement and the resolution method.
 
 ## Finalization checks
 

@@ -52,3 +52,9 @@ logs/
 # Local evaluation candidates and annotations
 data/evaluation/*.csv
 data/evaluation/*.json
+
+# Local defence and annotation files
+/colab_transfer/
+/tools/annotation_app.py
+/report/submission/
+/report/latex/ComplainSense-professor-report.tex
