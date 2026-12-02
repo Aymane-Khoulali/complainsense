@@ -9,7 +9,15 @@
 **Aymane Khoulali** · **Ghizlane Chahid**<br>
 Fourth-year Artificial Intelligence project at UIR · **Supervised by Pr. Youness ELMARHRAOUI**
 
-[Portfolio report (PDF)](report/ComplainSense-portfolio-report.pdf) · [Colab notebook](notebooks/defence/ComplainSense.ipynb) · [Evidence desk](demo/README.md) · [Experimental results](docs/final-experimental-results.md)
+[Live demo screenshot](#live-demo) · [Portfolio report (PDF)](report/ComplainSense-portfolio-report.pdf) · [Colab notebook](notebooks/defence/ComplainSense.ipynb) · [Experimental results](docs/final-experimental-results.md)
+
+## Live demo
+
+![Evidence desk showing a fictional unauthorized withdrawal, Banking as the suggested category, a Banking route preview, and a supported evidence verdict](docs/assets/evidence-desk-preview.png)
+
+*In this live run on a fictional complaint, the agent quotes “checking account” to support the Banking recommendation. The evidence checks pass and the local preview shows **ROUTE · Banking**. The standard policy still requires human review, so no complaint is sent.*
+
+[Run the evidence desk locally](demo/README.md)
 
 ## From complaint to decision
 
@@ -64,15 +72,6 @@ Both policies made zero wrong routes in this test. The fictional cases had provi
 | [Comprehensive report](report/README.md) · [PDF](report/ComplainSense-portfolio-report.pdf) | How the system evolved, which development runs failed, and what the final comparisons support. |
 | [Google Colab notebook](notebooks/defence/ComplainSense.ipynb) | Three figures reconstructed from archived aggregates, the saved follow-up comparison, and a fictional live example for authorized users. |
 | [Local evidence desk](demo/README.md) | An interactive workspace for category scores, retrieval, exact quotes, verification, and routing preview. |
-
-<details>
-<summary><strong>Preview the evidence desk</strong></summary>
-
-<br>
-
-![ComplainSense evidence desk showing a fictional complaint before analysis](docs/assets/evidence-desk-preview.png)
-
-</details>
 
 ### Regenerate the three evaluation figures
 
